@@ -1,0 +1,11 @@
+[
+ {"id":"bandra-west","kind":"area","name":"Bandra West","lat":19.0596,"lng":72.8295,"aliases":["bandra","bandra west","bandra (w)","बांद्रा","बान्द्रा"]},
+ {"id":"colaba","kind":"area","name":"Colaba","lat":18.9150,"lng":72.8258,"aliases":["colaba","कोलाबा"]},
+ {"id":"andheri-west","kind":"area","name":"Andheri West","lat":19.1297,"lng":72.8376,"aliases":["andheri","andheri west","andheri (w)","अंधेरी"]},
+ {"id":"lower-parel","kind":"area","name":"Lower Parel","lat":18.9953,"lng":72.8300,"aliases":["lower parel","parel","लोअर परेल"]},
+ {"id":"stn-bandra","kind":"station","name":"Bandra station","lat":19.0544,"lng":72.8402,"area":"bandra-west","aliases":["bandra station","bandra railway station","बांद्रा स्टेशन"]},
+ {"id":"stn-khar-road","kind":"station","name":"Khar Road station","lat":19.0696,"lng":72.8397,"area":"bandra-west","aliases":["khar road","khar road station","khar station"]},
+ {"id":"stn-churchgate","kind":"station","name":"Churchgate station","lat":18.9353,"lng":72.8272,"area":"colaba","aliases":["churchgate","churchgate station"]},
+ {"id":"stn-andheri","kind":"station","name":"Andheri station","lat":19.1197,"lng":72.8464,"area":"andheri-west","aliases":["andheri station"]},
+ {"id":"stn-lower-parel","kind":"station","name":"Lower Parel station","lat":18.9959,"lng":72.8303,"area":"lower-parel","aliases":["lower parel station"]}
+]

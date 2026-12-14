@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roamini · local guide for Mumbai</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="border-bottom bg-white">
+    <div class="container-xl d-flex flex-wrap align-items-center gap-2 py-2">
+      <h1 class="h5 mb-0 me-auto">Roamini <span class="text-secondary fw-normal fs-6">local guide for Mumbai · prototype with made-up places</span></h1>
+      <span id="engine" class="badge text-bg-light border"></span>
+      <button id="reset" class="btn btn-sm btn-outline-secondary" type="button">New chat</button>
+    </div>
+  </header>
+
+  <main class="container-xl py-3">
+    <div class="row g-3">
+      <section class="col-lg-8 d-flex flex-column chat-column">
+        <div id="chat" class="flex-grow-1 overflow-auto p-3 bg-white border rounded-3" aria-live="polite"></div>
+        <div id="chips" class="d-flex flex-wrap gap-2 my-2"></div>
+        <form id="form" class="input-group">
+          <input id="input" class="form-control" maxlength="1000" autocomplete="off" required
+                 placeholder="Ask in English, Hindi or Hinglish" aria-label="Your message">
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" id="remember">
+          <label class="form-check-label small text-secondary" for="remember">
+            Remember my budget and food preferences for later chats. Unticking deletes them with your next message.
+          </label>
+        </div>
+      </section>
+
+      <aside class="col-lg-4">
+        <div class="card">
+          <div class="card-header">Behind the scenes <span id="stats" class="text-secondary small"></span></div>
+          <ol id="trace" class="list-group list-group-flush trace">
+            <li class="list-group-item text-secondary">Send a message to see each step and stop check.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

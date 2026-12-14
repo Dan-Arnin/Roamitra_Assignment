@@ -1,0 +1,10 @@
+[
+ {"id":1,"name":"Sea Breeze Cafe","area":"bandra-west","type":"cafe","avg_cost_inr":250,"rating":4.4,"station":"stn-bandra","walk_min":6,"tags":["budget","coffee","wifi"],"local_tip":"Cold coffee and bun maska are the best value","best_time":null,"bearing":250},
+ {"id":2,"name":"Pali Corner Bistro","area":"bandra-west","type":"cafe","avg_cost_inr":550,"rating":4.6,"station":"stn-bandra","walk_min":18,"tags":["aesthetic","brunch","quiet"],"local_tip":"Get a window seat before noon on weekends","best_time":"Before noon on weekends","bearing":300},
+ {"id":3,"name":"Chapel Lane Chai House","area":"bandra-west","type":"cafe","avg_cost_inr":150,"rating":4.1,"station":"stn-bandra","walk_min":9,"tags":["budget","chai","quick"],"local_tip":"Busy with students after 4 pm","best_time":"Before 4 pm","bearing":275},
+ {"id":4,"name":"Hill Road Momos","area":"bandra-west","type":"street_food","avg_cost_inr":120,"rating":4.3,"station":"stn-bandra","walk_min":4,"tags":["budget","momos","quick"],"local_tip":"Steamed paneer momos sell out by 9 pm","best_time":"Before 9 pm","bearing":260},
+ {"id":5,"name":"Carter Road Kitchen","area":"bandra-west","type":"restaurant","avg_cost_inr":1200,"rating":4.5,"station":"stn-khar-road","walk_min":22,"tags":["sea view","dinner"],"local_tip":"Book ahead for sunset tables","best_time":"Sunset","bearing":265},
+ {"id":6,"name":"Station Side Irani Cafe","area":"bandra-west","type":"irani_cafe","avg_cost_inr":180,"rating":4.2,"station":"stn-bandra","walk_min":2,"tags":["budget","breakfast"],"local_tip":"Kheema pav before 10 am","best_time":"Before 10 am","bearing":285},
+ {"id":7,"name":"Colaba Book Cafe","area":"colaba","type":"cafe","avg_cost_inr":450,"rating":4.5,"station":"stn-churchgate","walk_min":15,"tags":["books","quiet","coffee"],"local_tip":"Upstairs is quieter","best_time":null,"bearing":180},
+ {"id":8,"name":"Andheri Dosa Point","area":"andheri-west","type":"south_indian","avg_cost_inr":140,"rating":4.0,"station":"stn-andheri","walk_min":5,"tags":["budget","breakfast","veg"],"local_tip":"Ghee podi dosa is the bestseller","best_time":null,"bearing":270}
+]

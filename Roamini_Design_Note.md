@@ -139,7 +139,7 @@ Each type of request lists its must-have details: *find a place* needs an area o
 
 ## Use of AI tools
 
-I used Claude (Anthropic's AI assistant) as a thinking partner. It helped me compare architecture options, draft this note and the diagram, and check the note against the brief. The direction is mine: the multi-agent setup, MCP tools, stop checks, validation, location-based distances and episodic memory. I reviewed every decision and can explain each one.
+I used Claude (Anthropic's AI assistant) as a thinking partner. It helped me compare architecture options, draft this note and the diagram, and check the note against the brief. Claude Code also wrote the prototype code in the GitHub repository from this design. The direction is mine: the multi-agent setup, MCP tools, stop checks, validation, location-based distances and episodic memory. I reviewed every decision and can explain each one.
 
 <div class="pb appx">
 
