@@ -178,7 +178,8 @@ class Pipeline:
         if pending:
             state["pending_question"] = None
             form["change"] = "answer"
-            if form["intent"] in ("other", "greeting"):
+            # A bare answer ("2 days", "Bandra") belongs to the request we asked about
+            if not form["types"] and form["intent"] != "contact_request":
                 form["intent"] = state["intent"]
             if pending == "days" and not form["days"] and (n := re.search(r"\d{1,2}", text)):
                 form["days"] = int(n.group(0))
@@ -269,11 +270,17 @@ class Pipeline:
 
         all_names = [r["name"] for r in self.db.query("SELECT name FROM places")]
         allowed = ["Roamitra", "Roamini"] + [r["name"] for r in self.db.query("SELECT name FROM locations")]
-        reply, used, how = await responder.write(self.llm, places, state, text, all_names, allowed)
+        cards = [card(p) for p in places]
+        if planned:  # linked stops: walking time between them is calculated, never guessed
+            for previous, place, item in zip(places, places[1:], cards[1:]):
+                leg = (await self.tools.call(sid, "compute_distances", {
+                    "origin_place_id": previous["place_id"], "place_ids": [place["place_id"]]}))["distances"][0]
+                item["from_previous"] = f"~{leg['walk_min']} min walk from {leg['from']} (estimate)"
+        reply, used, how = await responder.write(self.llm, places, state, text, all_names, allowed, bool(planned))
         tokens += used
         trace.append({"step": "6–7 Reply and final check", "detail": how})
         state["last_ids"] = [p["place_id"] for p in places]
-        return done(" ".join([reply] + notes), "answered", cards=[card(p) for p in places],
+        return done(" ".join([reply] + notes), "answered", cards=cards,
                     ids=state["last_ids"], parsed=shown)
 
     async def plan_trip(self, sid, state, trace, notes, done, shown):
@@ -288,10 +295,11 @@ class Pipeline:
         trace.append({"step": "4 Find places", "detail": f"search_places({json.dumps(args)}) → {len(places)}"})
         if not places:
             return done(say("not_in_data", state["language"], what=self.wanted(state)), "not_in_data", parsed=shown)
-        places.sort(key=lambda p: (p["area"], -p["rating"]))
-        chosen = places[: state["days"] * PER_DAY]
-        covered = -(-len(chosen) // PER_DAY)
-        cards = [dict(card(p), day=i // PER_DAY + 1) for i, p in enumerate(chosen)]
+        days = plan_days(places, state["days"])
+        chosen = [p for day in days for p in day]
+        covered = len(days)
+        cards = [dict(card(p), day=n) for n, day in enumerate(days, 1) for p in day]
+        trace.append({"step": "5 Plan", "detail": "one area per day, best rated first"})
         reply = say("trip", state["language"], days=covered)
         if covered < state["days"]:
             notes.append(say("trip_short", state["language"], days=covered))
@@ -299,11 +307,20 @@ class Pipeline:
                     ids=[p["place_id"] for p in chosen], parsed=shown)
 
 
+def plan_days(places: list[dict], days: int) -> list[list[dict]]:
+    """Each day stays in one area, up to PER_DAY places. Fullest days come first."""
+    by_area: dict[str, list[dict]] = {}
+    for place in sorted(places, key=lambda p: -p["rating"]):
+        by_area.setdefault(place["area"], []).append(place)
+    chunks = [group[i:i + PER_DAY] for group in by_area.values() for i in range(0, len(group), PER_DAY)]
+    return sorted(chunks, key=len, reverse=True)[:days]
+
+
 def card(p: dict) -> dict:
     """Facts shown to the traveller are printed from the database, never written by the model."""
     estimate = " (estimate)" if p["distance_method"] == "estimate" else ""
     return {"place_id": p["place_id"], "name": p["name"], "area": p["area"],
-            "type": p["type"].replace("_", " "), "cost": f"about ₹{p['avg_cost_inr']:,} per person",
+            "type": responder.type_label(p["type"]), "cost": f"about ₹{p['avg_cost_inr']:,} per person",
             "walk": f"~{p['walk_min']} min walk from {p['walk_from']}{estimate}",
             "best_time": p["best_time"] or "not recorded yet", "tip": p["local_tip"],
             "rating": p["rating"], "tags": p["tags"]}

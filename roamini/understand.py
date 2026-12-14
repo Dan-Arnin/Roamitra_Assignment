@@ -99,9 +99,14 @@ WORDS_BUDGET = re.compile(
 WORDS_REFINE = re.compile(r"closer|nearer|cheaper|instead|something else|another|more|aur koi|और कोई", re.I)
 
 
+WORDS_TRIP = re.compile(r"itinerary|\btrip\b|\bplan (a|an|my|our|the|me)\b|प्लान", re.I)
+
+
 def ground(out: dict, text: str) -> dict:
     """Keep a detail only if this message says it. Earlier details come from trip memory, not the model."""
     low, devanagari = text.lower(), bool(DEVANAGARI.search(text))
+    if out["intent"] == "find_place" and WORDS_TRIP.search(low):
+        out["intent"], out["change"] = "plan_trip", "new"
     if out["area"] and not devanagari and out["area"].lower().split()[0] not in low:
         out["area"] = None
     if out["near"] and not WORDS_NEAR.search(low) and out["near"].lower() not in low:

@@ -1,0 +1,14 @@
+body { background: #f6f7f9; }
+.chat-column { height: calc(100vh - 100px); min-height: 480px; }
+.bubble { max-width: 85%; border-radius: 1rem; padding: .55rem .9rem; margin-bottom: .6rem; white-space: pre-wrap; }
+.bubble.me { margin-left: auto; background: #0d6efd; color: #fff; }
+.bubble.bot { background: #eef1f4; }
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.places .card { font-size: .875rem; }
+.trace { max-height: calc(100vh - 150px); overflow: auto; font-size: .8rem; }
+.trace .detail { font-family: Consolas, monospace; word-break: break-word; color: #495057; }
+@media (max-width: 991px) {
+  .chat-column { height: 80vh; }
+  #chips { flex-wrap: nowrap !important; overflow-x: auto; flex-shrink: 0; }
+  #chips .btn { white-space: nowrap; }
+}

@@ -1,5 +1,6 @@
 """The conversations from the design note, run without a model (rule-based), plus safety checks."""
 import asyncio
+import json
 
 import pytest
 
@@ -159,3 +160,32 @@ def test_agent_loop_recovers_from_one_bad_call_and_stops_after_two(bot):
 def test_agent_loop_stops_at_the_step_limit(bot):
     model = ScriptedModel(*[tool_call("search_places", '{"area_id": "colaba"}')] * 10)
     assert run_loop(model, bot)[0] == [] and len(model.replies) == 6
+
+
+@pytest.mark.parametrize("reply", ["{P1} and {P3} are close to each other.", "{P3} is a short walk from there."])
+def test_reply_check_rejects_unchecked_closeness(reply):
+    assert responder.check(reply, [{"place_id": 1, "tags": []}, {"place_id": 3, "tags": []}], [], [])
+
+
+def test_trip_wording_is_recognised_even_if_the_model_misses_it(bot):
+    form = understand.rules("Cafe in Bandra", None)
+    form.update(intent="find_place")
+    assert understand.clean(form, "Plan a food trip for me")["intent"] == "plan_trip"
+
+
+def test_linked_stops_show_the_walk_between_them(bot):
+    model = ScriptedModel(
+        {"content": json.dumps(dict(understand.rules("cafe in Bandra", None), multi_step=True))},
+        tool_call("search_places", '{"area_id": "bandra-west"}'),
+        {"content": '{"candidate_ids": [2, 4]}'},
+        {"content": '{"reply": "Start at {P2}, then try {P4}."}'})
+    bot.llm = model
+    out = chat(bot, "A cafe in Bandra, then dinner nearby")
+    assert names(out) == ["Pali Corner Bistro", "Hill Road Momos"]
+    assert "from Pali Corner Bistro" in out["cards"][1]["from_previous"]
+
+
+def test_each_trip_day_stays_in_one_area(bot):
+    out = chat(bot, "Plan a food trip for me", "2", "low")
+    for day in {c["day"] for c in out["cards"]}:
+        assert len({c["area"] for c in out["cards"] if c["day"] == day}) == 1

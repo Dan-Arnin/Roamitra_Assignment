@@ -121,10 +121,9 @@ def build_server(db: DB) -> MCPServer:
         if near_location_id and not origin:
             raise McpToolError("unknown near_location_id; use resolve_location, or near_place_id for a place")
         if near_place_id:
-            found = db.query(PLACE_SQL + " WHERE p.id = ?", (near_place_id,))
-            if not found:
+            origin = place_origin(near_place_id)
+            if not origin:
                 raise McpToolError("unknown near_place_id")
-            origin = {"id": None, "name": found[0]["name"], "lat": found[0]["lat"], "lng": found[0]["lng"]}
             rows = [r for r in rows if r["id"] != near_place_id]
         results = []
         for row in rows:
@@ -136,12 +135,19 @@ def build_server(db: DB) -> MCPServer:
         results.sort(key=lambda i: (-i["rating"], i["walk_min"]))
         return {"places": results[: max(1, min(limit, 10))]}
 
+    def place_origin(place_id: int) -> dict | None:
+        found = db.query(PLACE_SQL + " WHERE p.id = ?", (place_id,))
+        if not found:
+            return None
+        return {"id": None, "name": found[0]["name"], "lat": found[0]["lat"], "lng": found[0]["lng"]}
+
     @server.tool()
-    def compute_distances(origin_location_id: str, place_ids: list[int]) -> dict[str, Any]:
-        """Walking minutes from a location to places."""
-        origin = location(origin_location_id)
+    def compute_distances(place_ids: list[int], origin_location_id: str | None = None,
+                          origin_place_id: int | None = None) -> dict[str, Any]:
+        """Walking minutes to places, from a station or area (origin_location_id) or from another place."""
+        origin = place_origin(origin_place_id) if origin_place_id else location(origin_location_id or "")
         if not origin:
-            raise McpToolError("unknown origin_location_id; call resolve_location first")
+            raise McpToolError("give a known origin_location_id or origin_place_id")
         out = []
         for pid in place_ids[:10]:
             for row in db.query(PLACE_SQL + " WHERE p.id = ?", (pid,)):
