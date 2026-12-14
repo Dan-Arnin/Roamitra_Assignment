@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1400" font-family="Segoe UI, Arial, sans-serif" fill="#202124">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F6368"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1A73E8"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D93025"/></marker>
+    <style>
+      .code{fill:#fff;stroke:#5F6368;stroke-width:1.2}
+      .ai{fill:#E8F0FE;stroke:#1A73E8;stroke-width:1.6}
+      .gate{fill:#FEF7E0;stroke:#F9AB00;stroke-width:1.4}
+      .exit{fill:#FCE8E6;stroke:#D93025;stroke-width:1.2}
+      .data{fill:#F1F3F4;stroke:#5F6368;stroke-width:1.2}
+      .t{font-size:14px;font-weight:600;text-anchor:middle}
+      .s{font-size:11.5px;fill:#5F6368;text-anchor:middle}
+      .l{font-size:11.5px;fill:#3C4043}
+      .h{font-size:13px;font-weight:600}
+      .p{font-size:11px;font-weight:600;fill:#8A5A00;text-anchor:middle}
+      .ln{stroke:#5F6368;stroke-width:1.4;fill:none}
+      .bl{stroke:#1A73E8;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+      .rl{stroke:#D93025;stroke-width:1.3;fill:none}
+    </style>
+  </defs>
+
+  <text x="500" y="30" class="t" font-size="17">Roamini AI agent: one traveller message, step by step</text>
+
+  <!-- Entry -->
+  <rect x="380" y="52" width="190" height="40" rx="20" class="code"/>
+  <text x="475" y="77" class="t">Traveller · website chat</text>
+  <path d="M475 92 V128" class="ln" marker-end="url(#a)"/>
+  <rect x="325" y="130" width="300" height="58" rx="8" class="code"/>
+  <text x="475" y="153" class="t">PHP backend (existing)</text>
+  <text x="475" y="173" class="s">login · rate limits · sessions · masks names, phones, emails</text>
+  <path d="M475 188 V268" class="ln" marker-end="url(#a)"/>
+  <rect x="418" y="210" width="114" height="22" rx="11" class="gate"/>
+  <text x="475" y="225" class="p">G0 input check</text>
+
+  <!-- Agent service container -->
+  <rect x="190" y="248" width="580" height="1022" rx="12" fill="#FAFAFA" stroke="#9AA0A6" stroke-dasharray="6 4"/>
+  <text x="205" y="268" class="h">Agent service (Python, FastAPI)</text>
+
+  <!-- Turn controller -->
+  <rect x="325" y="280" width="300" height="56" rx="8" class="code"/>
+  <text x="475" y="302" class="t">Turn controller (code)</text>
+  <text x="475" y="322" class="s">state machine · runs gates G0–G9 · logs every step</text>
+  <path d="M475 336 V368" class="ln" marker-end="url(#a)"/>
+
+  <!-- 1 Understand -->
+  <rect x="325" y="370" width="300" height="56" rx="8" class="ai"/>
+  <text x="475" y="392" class="t">1 Understand (AI → JSON)</text>
+  <text x="475" y="412" class="s">area, type, budget, quality, mood, language</text>
+  <path d="M475 426 V478" class="ln" marker-end="url(#a)"/>
+  <rect x="420" y="441" width="110" height="22" rx="11" class="gate"/>
+  <text x="475" y="456" class="p">G1 valid JSON</text>
+
+  <!-- 2 Normalize -->
+  <rect x="325" y="480" width="300" height="56" rx="8" class="code"/>
+  <text x="475" y="502" class="t">2 Normalize + update trip memory</text>
+  <text x="475" y="522" class="s">"sasta" → budget low · keep earlier details</text>
+  <path d="M475 536 V568" class="ln" marker-end="url(#a)"/>
+
+  <!-- 3 Stop checks -->
+  <rect x="325" y="570" width="300" height="60" rx="8" class="gate"/>
+  <text x="475" y="594" class="t">3 Stop checks (code)</text>
+  <text x="475" y="614" class="s">G2 city covered? · G3 key details present?</text>
+
+  <!-- Early exits -->
+  <path d="M625 588 H638" class="rl"/><path d="M638 588 V560 H648" class="rl" marker-end="url(#r)"/>
+  <path d="M638 612 V655 H648" class="rl" marker-end="url(#r)"/>
+  <path d="M625 612 H638" class="rl"/>
+  <rect x="650" y="538" width="110" height="46" rx="8" class="exit"/>
+  <text x="705" y="557" class="t" font-size="12">Ask one short</text>
+  <text x="705" y="573" class="t" font-size="12">question</text>
+  <rect x="650" y="630" width="110" height="52" rx="8" class="exit"/>
+  <text x="705" y="650" class="t" font-size="12">"Not in our data"</text>
+  <text x="705" y="667" class="s" font-size="10.5">+ log the gap</text>
+
+  <!-- 4 Find places group -->
+  <path d="M420 630 V708" class="ln" marker-end="url(#a)"/>
+  <path d="M530 630 V708" class="ln" marker-end="url(#a)"/>
+  <text x="414" y="676" class="l" text-anchor="end">simple</text>
+  <text x="536" y="676" class="l">complex</text>
+  <rect x="318" y="698" width="314" height="122" rx="10" fill="none" stroke="#9AA0A6" stroke-dasharray="4 3"/>
+  <text x="326" y="812" class="l" font-size="10.5" fill="#5F6368">4 Find places with tools</text>
+  <rect x="330" y="710" width="140" height="84" rx="8" class="code"/>
+  <text x="400" y="736" class="t">Fast path (code)</text>
+  <text x="400" y="756" class="s">fixed tool calls:</text>
+  <text x="400" y="771" class="s">location → search →</text>
+  <text x="400" y="786" class="s">distances → details</text>
+  <rect x="480" y="710" width="140" height="84" rx="8" class="ai"/>
+  <text x="550" y="736" class="t">Orchestrator (AI)</text>
+  <text x="550" y="756" class="s">picks tools itself</text>
+  <text x="550" y="773" class="p" fill="#8A5A00">G4 ≤4 steps · ≤6 tools</text>
+  <text x="550" y="787" class="p" fill="#8A5A00">≤6k tokens · ≤8 s</text>
+
+  <path d="M475 820 V868" class="ln" marker-end="url(#a)"/>
+  <rect x="412" y="833" width="126" height="22" rx="11" class="gate"/>
+  <text x="475" y="848" class="p">G5 ≥ 1 result</text>
+
+  <!-- 5 Rank -->
+  <rect x="325" y="870" width="300" height="60" rx="8" class="code"/>
+  <text x="475" y="893" class="t">5 Rank (code + small AI)</text>
+  <text x="475" y="914" class="s">score: rating, budget, tags, distance · G7 relevant</text>
+  <path d="M475 930 V968" class="ln" marker-end="url(#a)"/>
+
+  <!-- 6 Verify -->
+  <rect x="325" y="970" width="300" height="60" rx="8" class="code"/>
+  <text x="475" y="993" class="t">6 Verify facts (code)</text>
+  <text x="475" y="1014" class="s">G6 every place, price, time traces to a DB row</text>
+  <path d="M475 1030 V1068" class="ln" marker-end="url(#a)"/>
+
+  <!-- 7 Write -->
+  <rect x="325" y="1070" width="300" height="60" rx="8" class="ai"/>
+  <text x="475" y="1093" class="t">7 Write the reply (AI)</text>
+  <text x="475" y="1114" class="s">same language as traveller · only the places given</text>
+  <path d="M475 1130 V1168" class="ln" marker-end="url(#a)"/>
+
+  <!-- 8 Final check -->
+  <rect x="325" y="1170" width="300" height="60" rx="8" class="gate"/>
+  <text x="475" y="1193" class="t">8 Final check (code)</text>
+  <text x="475" y="1214" class="s">G8 no invented names/numbers · G9 no contact details</text>
+  <text x="640" y="1196" class="l" font-size="10.5" fill="#D93025">fails twice →</text>
+  <text x="640" y="1211" class="l" font-size="10.5" fill="#D93025">template reply</text>
+  <text x="640" y="1226" class="l" font-size="10.5" fill="#D93025">from DB rows</text>
+
+  <!-- Output -->
+  <path d="M475 1230 V1298" class="ln" marker-end="url(#a)"/>
+  <rect x="255" y="1300" width="440" height="40" rx="20" class="code"/>
+  <text x="475" y="1325" class="t" font-size="13">Reply + place cards (cost, walk, best time, tip from DB) → traveller</text>
+
+  <!-- Hosted AI model (right) -->
+  <rect x="795" y="370" width="190" height="760" rx="10" class="ai"/>
+  <text x="890" y="396" class="t">Hosted AI model</text>
+  <text x="890" y="415" class="s">via LlmClient gateway</text>
+  <text x="890" y="431" class="s">any provider, swappable</text>
+  <text x="890" y="462" class="h" text-anchor="middle">Gets</text>
+  <text x="890" y="480" class="s">masked message</text>
+  <text x="890" y="495" class="s">trip details</text>
+  <text x="890" y="510" class="s">the 2–5 places found</text>
+  <text x="890" y="542" class="h" text-anchor="middle">Never gets</text>
+  <text x="890" y="560" class="s">names, phones, emails</text>
+  <text x="890" y="575" class="s">host / rental contacts</text>
+  <text x="890" y="607" class="h" text-anchor="middle">Never does</text>
+  <text x="890" y="625" class="s">state prices, distances</text>
+  <text x="890" y="640" class="s">or hours (code does)</text>
+  <path d="M625 398 H793" class="bl" marker-end="url(#b)"/>
+  <path d="M620 752 H793" class="bl" marker-end="url(#b)"/>
+  <path d="M625 900 H793" class="bl" marker-end="url(#b)"/>
+  <text x="700" y="893" class="l" font-size="10.5" fill="#1A73E8">rerank top 5</text>
+  <path d="M625 1100 H793" class="bl" marker-end="url(#b)"/>
+
+  <!-- MCP tool server (left) -->
+  <rect x="12" y="650" width="168" height="250" rx="10" class="code"/>
+  <text x="96" y="672" class="h" text-anchor="middle">MCP tool server</text>
+  <text x="96" y="688" class="s" font-size="10.5">private network · read-only</text>
+  <text x="24" y="712" class="l">check_coverage</text>
+  <text x="24" y="730" class="l">resolve_location</text>
+  <text x="24" y="748" class="l">nearest_stations</text>
+  <text x="24" y="766" class="l">search_places</text>
+  <text x="24" y="784" class="l">compute_distances</text>
+  <text x="24" y="802" class="l">get_place_details</text>
+  <text x="24" y="820" class="l">check_open</text>
+  <text x="24" y="838" class="l">memory_read / write</text>
+  <text x="24" y="856" class="l">log_data_gap</text>
+  <text x="96" y="884" class="s" font-size="10.5" fill="#D93025">no tool can read contacts</text>
+  <path d="M318 760 H182" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="250" y="752" class="l" font-size="10.5" text-anchor="middle">tool calls</text>
+  <path d="M325 600 H250 V650" class="ln" stroke-dasharray="3 3"/>
+  <path d="M250 650 V700 H182" class="ln" stroke-dasharray="3 3" marker-end="url(#a)"/>
+  <text x="256" y="628" class="l" font-size="10.5">coverage,</text>
+  <text x="256" y="642" class="l" font-size="10.5">memory</text>
+
+  <path d="M80 900 V933" class="ln" marker-end="url(#a)"/>
+  <path d="M166 900 V1043" class="ln" marker-end="url(#a)"/>
+  <rect x="12" y="935" width="140" height="92" rx="8" class="data"/>
+  <text x="82" y="956" class="h" text-anchor="middle">MySQL 8</text>
+  <text x="82" y="974" class="s" font-size="10.5">places + lat/lng</text>
+  <text x="82" y="989" class="s" font-size="10.5">stations, areas</text>
+  <text x="82" y="1004" class="s" font-size="10.5">sessions, memory</text>
+  <text x="82" y="1019" class="s" font-size="10.5">logs, data gaps</text>
+  <rect x="12" y="1045" width="168" height="50" rx="8" class="data"/>
+  <text x="96" y="1066" class="h" text-anchor="middle">Geocoder</text>
+  <text x="96" y="1084" class="s" font-size="10.5">OpenStreetMap, cached</text>
+
+  <!-- Legend -->
+  <rect x="190" y="1362" width="16" height="14" rx="3" class="ai"/><text x="212" y="1374" class="l">AI model step</text>
+  <rect x="320" y="1362" width="16" height="14" rx="3" class="code"/><text x="342" y="1374" class="l">our code</text>
+  <rect x="420" y="1362" width="16" height="14" rx="3" class="gate"/><text x="442" y="1374" class="l">stop gate (G0–G9)</text>
+  <rect x="570" y="1362" width="16" height="14" rx="3" class="exit"/><text x="592" y="1374" class="l">honest early reply</text>
+  <rect x="725" y="1362" width="16" height="14" rx="3" class="data"/><text x="747" y="1374" class="l">data</text>
+</svg>

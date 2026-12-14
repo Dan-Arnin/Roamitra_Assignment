@@ -1,6 +1,7 @@
 # Roamini — Design note
 
-**AI Architect Assignment · Dharshan AN · December 2026**
+**AI Architect Assignment · Dharshan AN · December 2026**  
+Code and docs: [github.com/Dan-Arnin/Roamitra_Assignment](https://github.com/Dan-Arnin/Roamitra_Assignment)
 
 ## Part A — How Roamini works
 
@@ -142,139 +143,8 @@ I used Claude (Anthropic's AI assistant) as a thinking partner. It helped me com
 
 <div class="pb appx">
 
-## Appendix — Detailed agent design (HLD)
+## Appendix — AI agent HLD
 
-*This appendix is supporting detail for Part A: the components, tools, stop checks and data model behind Figure 1. Part A can be read without it.*
-
-### A1. Design principles
-
-Roamini is a **semi-deterministic agent**. Code drives a fixed sequence of stages with a **stop check (gate)** between each. Inside one stage, an orchestrator model may work in a short, bounded **tool loop**. Every fact comes from tools on Roamitra's **MCP server**, never from the model's memory.
-
-1. The model may *choose and phrase*; only code and data may *state facts* (names, prices, timings, distances).
-2. Every loop has a step limit, a cost cap and a timeout. Every stage has a gate that can stop the turn with an honest reply.
-3. Deterministic checks come first. A model judges only what code cannot: taste and mood.
-4. Simple requests take a **fast path** with no planning call; the agent loop is only for requests that need it.
-5. Each part sits behind an interface (`LlmClient`, MCP tools), so the model provider, database or routing engine can be swapped.
-
-### A2. Components and their roles
-
-| Role | Implemented as | Model calls per turn | Why this form |
-|---|---|---|---|
-| Orchestrator | **Turn controller** (code state machine) + **Orchestrator** (model, bounded tool loop) | 0–2 | Code owns the order and the gates; the model plans tool calls only when the fast path can't handle the request. |
-| Request processor and filter | **Understander** (model → JSON) + **Normalizer** (code) | 1 | The model reads intent, English, Hindi and Hinglish; code maps "sasta" → `budget: low` and area spellings → area IDs. |
-| Relevance | Hard filters + score (code), then an optional small-model reranker | 0–1 | Hard limits are checked exactly; the model judges only "good café", "quiet", "aesthetic". |
-| Validator | **Grounding validator** (code); an AI judge only in offline testing | 0 live | A second model checking the first tends to repeat its mistakes. Code checks every name and fact against the database. |
-| Research | **Curation agent** (offline, human-reviewed) | Offline only | Live web research would put unverified places in answers. Offline, it turns data gaps into reviewed rows. |
-| Tools | MCP tools: `search_places`, `resolve_location`, `compute_distances`, … | — | A typed search tool is as flexible as free text-to-SQL for this data, and cannot invent columns or run unsafe SQL. |
-| Memory | Working, session and episodic memory tables in MySQL | 0–1 (summary at session end) | Working memory is structured trip details; episodic memory is consented, free of personal data. |
-
-### A3. Deployment
-
-| Part (see Figure 1) | Runs as | Talks to |
-|---|---|---|
-| Chat widget | Existing Bootstrap + vanilla JS site | PHP chat API |
-| PHP backend (existing) | Front door: login, sessions, rate limits, masking of personal data | Agent service, over the private network |
-| Agent service | Small Python (FastAPI) process on the same server: turn controller, understander, normalizer, orchestrator, relevance, validator, responder | MCP server (tools) and `LlmClient` gateway (model) |
-| MCP server | Python, official MCP SDK, Streamable HTTP; private network only, service token | MySQL 8 and the cached geocoder |
-| Hosted AI model | Any provider, behind `LlmClient` | Gets masked text and place rows only |
-
-The agent service reaches data only through MCP tools, and the model only through the `LlmClient` gateway.
-
-### A4. MCP tool catalogue
-
-Every tool is read-only, except `memory_write` and `log_data_gap`. **No tool can read host, rental or place contact details.** Every result carries row IDs, so the validator can trace each fact to a row.
-
-| Tool | Called by | Input → output | Deterministic logic |
-|---|---|---|---|
-| `check_coverage` | Code (G2) | `city` → `{covered, place_count, areas[]}` | Lookup in `cities`. |
-| `resolve_location` | Model or code | `text`, `city_hint` → `{location_id, kind, lat, lng, confidence, source}` | 1) Our `locations` table with English, Hindi and Hinglish aliases. 2) Fallback: geocoder, limited to the city's bounding box and cached. 3) Low confidence → `ambiguous` with candidates. |
-| `nearest_stations` | Model or code | `lat`, `lng`, `k` → `[{station_id, name, meters}]` | Distance on the sphere against station rows. |
-| `search_places` | Model or code | `city`, `area_ids`, `near{lat,lng,radius_m}`, `types[]`, `max_cost`, `min_rating`, `tags`, `open_at`, `limit≤10` → place rows | Code builds parameterised SQL; radius uses `ST_Distance_Sphere` on a spatial index. Unknown values are rejected, not guessed. |
-| `compute_distances` | Code | `origin`, `place_ids[]` → `[{place_id, meters, walk_min, approx}]` | Straight-line distance × 1.3 street factor ÷ 80 m/min. Later: self-hosted OSRM walking routes. |
-| `get_place_details` | Code | `place_ids[]` → best time, hours, local tip, cost range, `verified_at` | Rows past the freshness limit are flagged `stale`. |
-| `check_open` | Code or model | `place_ids[]`, `at` → `[{place_id, open, closes_at}]` | Evaluates opening hours in the city's time zone. |
-| `memory_read` / `memory_write` | Code | `user_id` → preferences / `items[]` → saved | Consented, unexpired rows only; the masking step runs again on write. |
-| `log_data_gap` | Code (G5) | `city`, `area`, `type`, masked query → `gap_id` | Feeds the curation queue. |
-
-**A new city needs only data.** Distances come from coordinates, never from what the model knows about a city. Adding a city means one `cities` row (bounding box, time zone, `covered` flag), its stations and areas in `locations`, and its places with coordinates. No code changes. A landmark we don't hold ("near Phoenix mall") goes to the geocoder, which is limited to the city's area and cached; the public OpenStreetMap geocoder allows one request per second and requires caching.
-
-### A5. Turn flow and stop checks
-
-The happy path, with the gate checked at each step. Any failing gate leaves the path with an honest reply, a short question or a safe template (table below).
-
-```mermaid
-flowchart LR
-    A([Message<br/>G0]) --> B[Understand<br/>G1] --> C[Merge state<br/>G2 G3] --> D[Find places<br/>G4 G5] --> E[Rank<br/>G7] --> F[Check facts<br/>G6] --> G[Write reply<br/>G8 G9] --> H([Send + save])
-```
-
-| Gate | Check (deterministic unless noted) | On fail |
-|---|---|---|
-| **G0 Input** | Mask names, phones and emails; length ≤ 1,000 characters; rate limit; known injection patterns | Safe reply; nothing sent to the model |
-| **G1 Understanding** | Output matches the JSON schema; values valid; language detected | Retry once with the error; then ask the traveller to rephrase |
-| **G2 Coverage** | `check_coverage(city)` | Honest "we don't cover this city yet"; log the gap |
-| **G3 Completeness** | Key details for the intent are present (area or location; for trip plans, days and budget) | One short question in the traveller's language, asked once per detail, then a stated default |
-| **G4 Loop budget** | ≤ 4 model steps, ≤ 6 tool calls, ≤ 6k tokens, ≤ 8 s | Stop; answer with what is verified, or an honest miss |
-| **G5 Results** | ≥ 1 row; if fewer than 2, relax one filter once (wider radius or nearby area) and say so | Honest miss; log the gap |
-| **G6 Facts** | Every place exists; cost ≤ budget; distance ≤ limit; open at the asked time; not stale | Drop the row; none left → honest miss |
-| **G7 Relevance** | Combined score ≥ threshold (small model judges taste only) | Drop low rows; none left → honest miss |
-| **G8 Grounding** | Every place name in the reply is in the given rows; no ₹ figures, times or distances in the model's text | Retry once; then a template reply built from the rows |
-| **G9 Output privacy** | No phone, email or link patterns; no contact fields | Strip and log |
-
-### A6. Fast path and bounded agent loop
-
-**Fast path (most turns, no planning call).** The intent is "find a place", the area resolves cleanly and the filters map directly. Code calls `resolve_location → search_places → compute_distances → get_place_details`.
-
-**Agent path.** Used for unclear locations, linked requests ("a quiet café to work near the sea, then cheap dinner nearby") or when the fast path finds fewer than 2 places. The orchestrator model sees the trip state and the tool list and picks the calls:
-
-1. Plan → call a tool → read the result, at most 4 model steps and 6 tool calls.
-2. Results come back with IDs; the model may refer only to those IDs.
-3. A tool error is explained to the model once ("unknown type 'rooftop'; valid types: …"); a second error ends the loop.
-4. The loop ends when the model returns `{done: true, candidate_ids: [...]}`, or when G4's budget runs out.
-5. Every step is logged in `tool_calls` (tool, arguments, time taken, rows, error).
-6. No tool writes places or reads contacts, so even a confused loop can do no harm.
-
-Example of the agent path: `resolve_location("sea")` → ambiguous (Carter Road, Bandstand) → the model picks the one in the current area → `search_places(near=…, types=[cafe], tags=[quiet, wifi])` → `search_places(near=first result, types=[restaurant, street_food], max_cost=300)` → done. Ranking, validation and the reply then run as usual.
-
-### A7. Memory and data model
-
-| Memory layer | Holds | Stored in | Kept for |
-|---|---|---|---|
-| Working | Trip details (city, area, location, types, budget, quality, mood, language, pending question), last results | `sessions.trip_state` (JSON) | The session |
-| Session history | Masked messages, parsed intent, result IDs, gate outcomes, feedback | `messages`, `tool_calls` | 90 days |
-| Episodic | Consented preferences and short trip summaries ("vegetarian", "prefers budget cafés") | `user_memory` | Until deleted, or 12 months |
-| Facts | Places, locations, tips | `places`, `locations` | Permanent, versioned |
-
-Episodic memory is read at session start as soft defaults marked `source: memory`; anything the traveller says in the current session replaces it.
-
-| Table | Key fields |
-|---|---|
-| `cities` | `id`, `name`, `covered`, `bbox`, `timezone` |
-| `locations` | `id`, `city_id`, `kind` (station / area / landmark), `name`, `aliases`, `lat`, `lng`, `geo POINT` |
-| `places` | `id`, `area_id`, `name`, `type`, `cost_min`, `cost_max`, `avg_cost_inr`, `rating`, `tags`, `best_time`, `open_hours`, `local_tip`, `lat`, `lng`, `geo POINT`, `verified_at`, `source` |
-| `place_contacts` | `place_id`, `phone`, `email`, `owner`: no tool reads this table |
-| `geocode_cache` | `query`, `city_id`, `lat`, `lng`, `confidence`, `fetched_at` |
-| `sessions`, `messages`, `tool_calls` | Trip state, masked history, tool trace, tokens, cost, latency |
-| `user_memory` | `user_id`, `kind`, `content`, `consent_at`, `expires_at` |
-| `data_gaps`, `place_candidates` | Unmet requests; drafted places awaiting human review |
-
-### A8. Offline jobs and quality targets
-
-**Curation agent.** Reads `data_gaps` by how often each was asked, drafts candidate places from web sources with evidence links, and puts them in `place_candidates`. A person approves, edits or rejects each one; only approved rows reach `places`.
-
-**Test set.** About 50 fixed conversations, including the four from the brief, run on every prompt, model or weight change. An AI judge scores helpfulness and tone on a sample; a person reviews disagreements.
-
-| Metric | Target |
-|---|---|
-| Replies failing the grounding check (G8) | < 1% of turns |
-| Wrong facts reaching the traveller (price, distance, hours) | 0 |
-| Correct "not in our data" on gap cases | 100% |
-| Follow-ups that keep earlier details | ≥ 95% |
-| Median reply time, fast path / agent path | < 3 s / < 8 s |
-
-### A9. Privacy, A2A and model swapping
-
-- **Privacy.** The model gets masked text only (G0). Place data is passed in clearly marked data blocks, and host-written text such as tips is treated as data, never as instructions. G9 strips contact patterns from replies. Episodic memory needs explicit consent, expires, and can be deleted by the user.
-- **A2A.** Not used between Roamini's own parts: they share one service and one state machine. It fits at the edges: an A2A agent card so partner apps can ask Roamini for local picks, and calls to partner agents for live booking or availability.
-- **Model swapping.** `LlmClient` has one adapter per provider; prompts and JSON schemas are versioned files. A small, fast model handles understanding, reranking and memory summaries; a mid-tier model handles the orchestrator and the reply. Switching provider is a configuration change, checked against the test set.
+![Figure 2. Roamini AI agent: high-level design](agent_hld.svg)
 
 </div>
