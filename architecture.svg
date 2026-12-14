@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#80868B"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="720" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="20" y="34" font-size="18" font-weight="600" fill="#202124">Roamini architecture: our code owns the facts, the AI model only reads and writes</text>
+
+  <!-- Connectors -->
+  <g fill="none" stroke="#80868B" stroke-width="1.4">
+    <path d="M170 135H200" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M360 126H410" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M540 152V166" marker-end="url(#a)"/>
+    <path d="M540 218V232" marker-end="url(#a)"/>
+    <path d="M540 284V298" marker-end="url(#a)"/>
+    <path d="M540 350V364" marker-end="url(#a)"/>
+    <path d="M540 416V430" marker-end="url(#a)"/>
+    <path d="M540 482V496" marker-end="url(#a)"/>
+    <path d="M680 126H730" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M680 456H730" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M410 324H360" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M410 390H360" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M190 440V476" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path d="M190 580V612" marker-start="url(#a)" marker-end="url(#a)"/>
+  </g>
+
+  <!-- Traveller -->
+  <rect x="20" y="100" width="150" height="70" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+  <text x="95" y="128" text-anchor="middle" font-weight="600" fill="#202124">Traveller</text>
+  <text x="95" y="146" text-anchor="middle" font-size="11.5" fill="#5F6368">website chat</text>
+  <text x="95" y="161" text-anchor="middle" font-size="11.5" fill="#5F6368">Bootstrap + JS</text>
+
+  <!-- PHP backend -->
+  <rect x="200" y="90" width="160" height="110" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+  <text x="280" y="114" text-anchor="middle" font-weight="600" fill="#202124">PHP backend</text>
+  <text x="280" y="134" text-anchor="middle" font-size="11.5" fill="#5F6368">chat API, login,</text>
+  <text x="280" y="150" text-anchor="middle" font-size="11.5" fill="#5F6368">rate limits, sessions,</text>
+  <text x="280" y="166" text-anchor="middle" font-size="11.5" fill="#5F6368">hides names, phones</text>
+  <text x="280" y="182" text-anchor="middle" font-size="11.5" fill="#5F6368">and emails</text>
+
+  <!-- Agent service container -->
+  <rect x="390" y="56" width="310" height="520" rx="10" fill="#FAFAFA" stroke="#BDC1C6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="410" y="80" font-weight="600" fill="#202124">Roamini agent service (Python)</text>
+  <text x="410" y="94" font-size="11" fill="#5F6368">one message = 7 steps, with stop checks</text>
+
+  <!-- Steps -->
+  <g>
+    <rect x="410" y="100" width="270" height="52" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="2"/>
+    <text x="545" y="122" text-anchor="middle" font-weight="600" fill="#202124">1  Understand the message</text>
+    <text x="545" y="140" text-anchor="middle" font-size="11.5" fill="#202124">area, type, budget, mood, language</text>
+
+    <rect x="410" y="166" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+    <text x="545" y="188" text-anchor="middle" font-weight="600" fill="#202124">2  Update trip memory</text>
+    <text x="545" y="206" text-anchor="middle" font-size="11.5" fill="#5F6368">change only what the traveller changed</text>
+
+    <rect x="410" y="232" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+    <text x="545" y="254" text-anchor="middle" font-weight="600" fill="#202124">3  Stop checks</text>
+    <text x="545" y="272" text-anchor="middle" font-size="11.5" fill="#5F6368">detail missing? ask · city unknown? say so</text>
+
+    <rect x="410" y="298" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+    <text x="545" y="320" text-anchor="middle" font-weight="600" fill="#202124">4  Find places with tools</text>
+    <text x="545" y="338" text-anchor="middle" font-size="11.5" fill="#5F6368">search, location, walking distance</text>
+
+    <rect x="410" y="364" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+    <text x="545" y="386" text-anchor="middle" font-weight="600" fill="#202124">5  Rank and verify facts</text>
+    <text x="545" y="404" text-anchor="middle" font-size="11.5" fill="#5F6368">budget, distance, hours, score</text>
+
+    <rect x="410" y="430" width="270" height="52" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="2"/>
+    <text x="545" y="452" text-anchor="middle" font-weight="600" fill="#202124">6  Write the reply</text>
+    <text x="545" y="470" text-anchor="middle" font-size="11.5" fill="#202124">same language, only the places found</text>
+
+    <rect x="410" y="496" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+    <text x="545" y="518" text-anchor="middle" font-weight="600" fill="#202124">7  Final check</text>
+    <text x="545" y="536" text-anchor="middle" font-size="11.5" fill="#5F6368">no invented names, no contact details</text>
+  </g>
+
+  <!-- AI model -->
+  <rect x="730" y="100" width="250" height="382" rx="8" fill="#E8F0FE" stroke="#1A73E8" stroke-width="2"/>
+  <text x="855" y="130" text-anchor="middle" font-weight="600" fill="#202124">Hosted AI model</text>
+  <text x="855" y="150" text-anchor="middle" font-size="11.5" fill="#202124">any provider, reached only through</text>
+  <text x="855" y="166" text-anchor="middle" font-size="11.5" fill="#202124">our model gateway, so it can be</text>
+  <text x="855" y="182" text-anchor="middle" font-size="11.5" fill="#202124">swapped by changing one setting</text>
+  <text x="855" y="226" text-anchor="middle" font-size="11.5" font-weight="600" fill="#202124">Gets</text>
+  <text x="855" y="244" text-anchor="middle" font-size="11.5" fill="#202124">the masked message,</text>
+  <text x="855" y="260" text-anchor="middle" font-size="11.5" fill="#202124">the saved trip details,</text>
+  <text x="855" y="276" text-anchor="middle" font-size="11.5" fill="#202124">the 2 to 5 places found</text>
+  <text x="855" y="320" text-anchor="middle" font-size="11.5" font-weight="600" fill="#202124">Never gets</text>
+  <text x="855" y="338" text-anchor="middle" font-size="11.5" fill="#202124">names, phone numbers, emails,</text>
+  <text x="855" y="354" text-anchor="middle" font-size="11.5" fill="#202124">host or rental contacts</text>
+  <text x="855" y="398" text-anchor="middle" font-size="11.5" font-weight="600" fill="#202124">Never does</text>
+  <text x="855" y="416" text-anchor="middle" font-size="11.5" fill="#202124">search, prices, distances,</text>
+  <text x="855" y="432" text-anchor="middle" font-size="11.5" fill="#202124">opening hours (code does)</text>
+
+  <!-- MCP tool server -->
+  <rect x="20" y="250" width="340" height="190" rx="8" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+  <text x="36" y="274" font-weight="600" fill="#202124">Tool server (MCP standard)</text>
+  <text x="36" y="292" font-size="11.5" fill="#5F6368">the only way the agent reaches data</text>
+  <text x="36" y="318" font-size="11.5" fill="#202124">search_places: typed filters, no AI-written SQL</text>
+  <text x="36" y="336" font-size="11.5" fill="#202124">resolve_location: name to latitude/longitude</text>
+  <text x="36" y="354" font-size="11.5" fill="#202124">nearest_stations, compute_distances</text>
+  <text x="36" y="372" font-size="11.5" fill="#202124">get_place_details, check_open</text>
+  <text x="36" y="390" font-size="11.5" fill="#202124">memory_read / memory_write, log_data_gap</text>
+  <text x="36" y="416" font-size="11.5" fill="#5F6368">Unknown landmark: OpenStreetMap geocoder,</text>
+  <text x="36" y="432" font-size="11.5" fill="#5F6368">results cached</text>
+
+  <!-- Database -->
+  <rect x="20" y="476" width="340" height="104" rx="8" fill="#F1F3F4" stroke="#80868B" stroke-width="1.4"/>
+  <text x="36" y="500" font-weight="600" fill="#202124">MySQL database</text>
+  <text x="36" y="520" font-size="11.5" fill="#202124">places (with latitude/longitude), stations, areas</text>
+  <text x="36" y="538" font-size="11.5" fill="#202124">trip memory per chat, returning-traveller memory</text>
+  <text x="36" y="556" font-size="11.5" fill="#202124">message logs, missed requests</text>
+  <text x="36" y="572" font-size="11.5" fill="#5F6368">contacts in a separate table no tool can read</text>
+
+  <!-- Offline band -->
+  <rect x="20" y="612" width="960" height="64" rx="8" fill="#F1F3F4" stroke="#BDC1C6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="36" y="636" font-weight="600" fill="#202124">Offline, weekly</text>
+  <text x="160" y="636" font-size="11.5" fill="#202124">Requests we could not answer → a research helper drafts new places with sources → a person approves → database</text>
+  <text x="160" y="658" font-size="11.5" fill="#202124">A test set of 50 conversations (incl. the 5 from the brief) is re-run after every prompt, model or ranking change</text>
+
+  <!-- Legend -->
+  <rect x="20" y="694" width="14" height="14" rx="3" fill="#E8F0FE" stroke="#1A73E8" stroke-width="2"/>
+  <text x="42" y="706" font-size="11.5" fill="#5F6368">AI model step</text>
+  <rect x="150" y="694" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#80868B" stroke-width="1.4"/>
+  <text x="172" y="706" font-size="11.5" fill="#5F6368">our code</text>
+  <rect x="260" y="694" width="14" height="14" rx="3" fill="#F1F3F4" stroke="#80868B" stroke-width="1.4"/>
+  <text x="282" y="706" font-size="11.5" fill="#5F6368">data and offline work</text>
+</svg>
