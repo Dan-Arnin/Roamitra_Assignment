@@ -45,3 +45,14 @@ def test_no_tool_output_has_contacts(tools):
 def test_contacts_are_not_readable_by_any_tool(tools):
     names = {s["function"]["name"] for s in asyncio.run(tools.schemas())}
     assert not any("contact" in n for n in names)
+
+
+def test_next_stop_can_be_searched_near_a_place(tools):
+    out = call(tools, "search_places", area_id="bandra-west", near_place_id=1)["places"]
+    assert 1 not in [p["place_id"] for p in out]
+    assert all(p["walk_from"] == "Sea Breeze Cafe" and p["distance_method"] == "estimate" for p in out)
+
+
+def test_unknown_origin_is_rejected(tools):
+    with pytest.raises(ToolError, match="near_place_id"):
+        call(tools, "search_places", near_location_id="2")

@@ -93,11 +93,14 @@ def build_server(db: DB) -> MCPServer:
     @server.tool()
     def search_places(city: str = "mumbai", area_id: str | None = None, types: list[str] | None = None,
                       max_cost: int | None = None, tags_all: list[str] | None = None,
-                      near_location_id: str | None = None, limit: int = 10) -> dict[str, Any]:
+                      near_location_id: str | None = None, near_place_id: int | None = None,
+                      limit: int = 10) -> dict[str, Any]:
         """Search Roamitra's places with typed filters (no free-form SQL).
         area_id examples: bandra-west, colaba, andheri-west, lower-parel.
         types: cafe, irani_cafe, street_food, restaurant, south_indian, bar.
-        tags_all examples: wifi, quiet, veg, sea view, aesthetic, breakfast."""
+        tags_all examples: wifi, quiet, veg, sea view, aesthetic, breakfast.
+        near_location_id: a station or area id from resolve_location.
+        near_place_id: a place_id from an earlier search, to find the next stop close to it."""
         unknown = [t for t in types or [] if t not in TYPES]
         if unknown:
             raise McpToolError(f"unknown type {unknown}; valid types: {TYPES}")
@@ -115,6 +118,14 @@ def build_server(db: DB) -> MCPServer:
         wanted = {t.lower() for t in tags_all or []}
         rows = [r for r in rows if wanted <= set(json.loads(r["tags"]))]
         origin = location(near_location_id) if near_location_id else None
+        if near_location_id and not origin:
+            raise McpToolError("unknown near_location_id; use resolve_location, or near_place_id for a place")
+        if near_place_id:
+            found = db.query(PLACE_SQL + " WHERE p.id = ?", (near_place_id,))
+            if not found:
+                raise McpToolError("unknown near_place_id")
+            origin = {"id": None, "name": found[0]["name"], "lat": found[0]["lat"], "lng": found[0]["lng"]}
+            rows = [r for r in rows if r["id"] != near_place_id]
         results = []
         for row in rows:
             item = public_row(row)
